@@ -1,3 +1,4 @@
+import math
 import tkinter as tk
 from tkinter import ttk
 
@@ -5,9 +6,9 @@ from tkinter import ttk
 class ModernCalculator(tk.Tk):
     def __init__(self) -> None:
         super().__init__()
-        self.title("Modern Calculator")
-        self.geometry("360x560")
-        self.minsize(320, 500)
+        self.title("Modern Scientific Calculator")
+        self.geometry("430x680")
+        self.minsize(380, 620)
         self.configure(bg="#0f1226")
 
         self.current = "0"
@@ -38,7 +39,7 @@ class ModernCalculator(tk.Tk):
             "Display.TLabel",
             background="#131735",
             foreground="#f7f8ff",
-            font=("Segoe UI", 32, "bold"),
+            font=("Segoe UI", 30, "bold"),
             anchor="e",
         )
 
@@ -59,18 +60,18 @@ class ModernCalculator(tk.Tk):
         keypad.pack(fill="both", expand=True)
 
         layout = [
-            [("AC", "clear", "#2b2f5c"), ("⌫", "delete", "#2b2f5c"), ("%", "percent", "#2b2f5c"), ("÷", "/", "#6c5cff")],
-            [("7", "7", "#191d40"), ("8", "8", "#191d40"), ("9", "9", "#191d40"), ("×", "*", "#6c5cff")],
-            [("4", "4", "#191d40"), ("5", "5", "#191d40"), ("6", "6", "#191d40"), ("−", "-", "#6c5cff")],
-            [("1", "1", "#191d40"), ("2", "2", "#191d40"), ("3", "3", "#191d40"), ("+", "+", "#6c5cff")],
-            [("0", "0", "#191d40"), (".", "decimal", "#191d40"), ("=", "equals", "#31d9ff")],
+            [("AC", "clear", "#2b2f5c"), ("⌫", "delete", "#2b2f5c"), ("±", "negate", "#2b2f5c"), ("%", "percent", "#2b2f5c"), ("÷", "/", "#6c5cff")],
+            [("sin", "sin", "#253066"), ("cos", "cos", "#253066"), ("tan", "tan", "#253066"), ("ln", "ln", "#253066"), ("×", "*", "#6c5cff")],
+            [("log", "log", "#253066"), ("√", "sqrt", "#253066"), ("x²", "square", "#253066"), ("xʸ", "^", "#253066"), ("−", "-", "#6c5cff")],
+            [("π", "pi", "#253066"), ("e", "e", "#253066"), ("1/x", "reciprocal", "#253066"), ("exp", "exp", "#253066"), ("|x|", "abs", "#253066")],
+            [("7", "7", "#191d40"), ("8", "8", "#191d40"), ("9", "9", "#191d40"), (".", "decimal", "#191d40"), ("+", "+", "#6c5cff")],
+            [("4", "4", "#191d40"), ("5", "5", "#191d40"), ("6", "6", "#191d40"), ("0", "0", "#191d40"), ("=", "equals", "#31d9ff")],
+            [("1", "1", "#191d40"), ("2", "2", "#191d40"), ("3", "3", "#191d40")],
         ]
 
         for r, row in enumerate(layout):
             keypad.grid_rowconfigure(r, weight=1)
-            col = 0
-            for text, value, color in row:
-                span = 2 if (r == 4 and text == "0") else 1
+            for c, (text, value, color) in enumerate(row):
                 button = tk.Button(
                     keypad,
                     text=text,
@@ -81,13 +82,11 @@ class ModernCalculator(tk.Tk):
                     activeforeground="#ffffff",
                     relief="flat",
                     borderwidth=0,
-                    font=("Segoe UI", 18, "bold"),
+                    font=("Segoe UI", 14, "bold"),
                     cursor="hand2",
                 )
-                button.grid(row=r, column=col, columnspan=span, sticky="nsew", padx=5, pady=5, ipady=12)
-                for c in range(col, col + span):
-                    keypad.grid_columnconfigure(c, weight=1)
-                col += span
+                button.grid(row=r, column=c, sticky="nsew", padx=4, pady=4, ipady=11)
+                keypad.grid_columnconfigure(c, weight=1)
 
     def _bind_keys(self) -> None:
         self.bind("<Key>", self._on_key)
@@ -98,7 +97,7 @@ class ModernCalculator(tk.Tk):
 
         if char.isdigit():
             self._press(char)
-        elif char in "+-*/":
+        elif char in "+-*/^":
             self._press(char)
         elif char == ".":
             self._press("decimal")
@@ -112,9 +111,9 @@ class ModernCalculator(tk.Tk):
             self._press("clear")
 
     def _format_result(self, value: float) -> str:
-        if value == float("inf") or value == float("-inf") or value != value:
+        if value in (float("inf"), float("-inf")) or math.isnan(value):
             return "Error"
-        rounded = round(value, 9)
+        rounded = round(value, 10)
         return f"{rounded:g}"
 
     def _calculate(self, a: str, b: str, op: str) -> float:
@@ -128,7 +127,17 @@ class ModernCalculator(tk.Tk):
             return x * y
         if op == "/":
             return float("nan") if y == 0 else x / y
+        if op == "^":
+            return x**y
         return y
+
+    def _safe_unary(self, func) -> None:
+        try:
+            self.current = self._format_result(func(float(self.current)))
+            self.overwrite = True
+        except (ValueError, ZeroDivisionError, OverflowError):
+            self.current = "Error"
+            self.overwrite = True
 
     def _press(self, value: str) -> None:
         if value.isdigit():
@@ -140,11 +149,39 @@ class ModernCalculator(tk.Tk):
         elif value == "delete":
             self._backspace()
         elif value == "percent":
-            self.current = self._format_result(float(self.current) / 100)
-        elif value in "+-*/":
+            self._safe_unary(lambda x: x / 100)
+        elif value in "+-*/^":
             self._choose_operator(value)
         elif value == "equals":
             self._run_equals()
+        elif value == "negate":
+            self._safe_unary(lambda x: -x)
+        elif value == "sqrt":
+            self._safe_unary(math.sqrt)
+        elif value == "square":
+            self._safe_unary(lambda x: x * x)
+        elif value == "reciprocal":
+            self._safe_unary(lambda x: 1 / x)
+        elif value == "sin":
+            self._safe_unary(lambda x: math.sin(math.radians(x)))
+        elif value == "cos":
+            self._safe_unary(lambda x: math.cos(math.radians(x)))
+        elif value == "tan":
+            self._safe_unary(lambda x: math.tan(math.radians(x)))
+        elif value == "ln":
+            self._safe_unary(math.log)
+        elif value == "log":
+            self._safe_unary(math.log10)
+        elif value == "pi":
+            self.current = self._format_result(math.pi)
+            self.overwrite = True
+        elif value == "e":
+            self.current = self._format_result(math.e)
+            self.overwrite = True
+        elif value == "exp":
+            self._safe_unary(math.exp)
+        elif value == "abs":
+            self._safe_unary(abs)
 
         self._update_display()
 
@@ -175,6 +212,8 @@ class ModernCalculator(tk.Tk):
         self.current = self.current[:-1] if len(self.current) > 1 else "0"
 
     def _choose_operator(self, next_operator: str) -> None:
+        if self.current == "Error":
+            return
         if self.operator and not self.overwrite:
             self.current = self._format_result(self._calculate(self.previous, self.current, self.operator))
         self.previous = self.current
@@ -182,9 +221,12 @@ class ModernCalculator(tk.Tk):
         self.overwrite = True
 
     def _run_equals(self) -> None:
-        if not self.operator or not self.previous:
+        if not self.operator or not self.previous or self.current == "Error":
             return
-        self.current = self._format_result(self._calculate(self.previous, self.current, self.operator))
+        try:
+            self.current = self._format_result(self._calculate(self.previous, self.current, self.operator))
+        except (ValueError, OverflowError):
+            self.current = "Error"
         self.previous = ""
         self.operator = ""
         self.overwrite = True
