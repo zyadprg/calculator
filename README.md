@@ -1,13 +1,15 @@
-# Modern Scientific Calculator (.exe-ready)
+# Intelligent Modern Scientific Calculator (.exe-ready)
 
-Desktop scientific calculator app built with Python + Tkinter and designed with a modern dark UI.
+A desktop scientific calculator built with Python + Tkinter, now with a smarter expression engine and a more polished interface.
 
-## Features
+## What's new
 
-- Standard calculator operations: `+`, `-`, `×`, `÷`, `%`
-- Scientific functions: `sin`, `cos`, `tan`, `ln`, `log`, `√`, `x²`, `xʸ`, `1/x`, `exp`, `|x|`, sign toggle (`±`)
-- Constants: `π`, `e`
-- Keyboard support for digits/operators and common controls
+- Intelligent expression evaluation with parentheses and mixed operations (`(2+3)*sin(30)` style)
+- Scientific functions: `sin`, `cos`, `tan`, `ln`, `log`, `sqrt`, `exp`, `abs`
+- Constants and helpers: `pi`, `e`, `Ans`, power (`^`), modulo (`%`), sign toggle (`±`)
+- Degree/Radian mode toggle for trigonometric functions
+- Calculation history panel (click an entry to reuse the expression)
+- Light/Dark theme toggle
 
 ## Run locally
 
@@ -26,9 +28,9 @@ pip install pyinstaller
 Build executable:
 
 ```bash
-pyinstaller --noconfirm --onefile --windowed --name ModernScientificCalculator calculator_app.py
+pyinstaller --noconfirm --onefile --windowed --name IntelligentScientificCalculator calculator_app.py
 ```
 
-Your executable will be created at:
+Output executable:
 
-- `dist/ModernScientificCalculator.exe`
+- `dist/IntelligentScientificCalculator.exe`
